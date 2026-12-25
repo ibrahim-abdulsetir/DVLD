@@ -41,11 +41,8 @@ Open the extracted `dvld` folder (the folder containing `manage.py`).
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-$env:DB_NAME = "dvld"
-$env:DB_USER = "postgres"
-$env:DB_PASSWORD = "YOUR_POSTGRES_PASSWORD"
-$env:DB_HOST = "127.0.0.1"
-$env:DB_PORT = "5432"
+Copy-Item .env.example .env
+# Edit .env and replace DB_PASSWORD with your local PostgreSQL password.
 python manage.py migrate
 python manage.py seed_demo
 python manage.py runserver
@@ -59,15 +56,14 @@ If PowerShell blocks activation, run the commands with `.\.venv\Scripts\python.e
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-export DB_NAME=dvld
-export DB_USER=postgres
-export DB_PASSWORD='YOUR_POSTGRES_PASSWORD'
-export DB_HOST=127.0.0.1
-export DB_PORT=5432
+cp .env.example .env
+# Edit .env and replace DB_PASSWORD with your local PostgreSQL password.
 python manage.py migrate
 python manage.py seed_demo
 python manage.py runserver
 ```
+
+The project loads variables from `.env` at startup. The `.env` file is local and ignored by Git; commit only `.env.example`. Environment variables already set in the shell take precedence over values in `.env`.
 
 Open http://127.0.0.1:8000/. Bootstrap 5.3.8 is included locally, so the UI does not depend on a CDN.
 
