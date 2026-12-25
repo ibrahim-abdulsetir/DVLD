@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}{% block content %}
+<div class="pagehead"><h1>{{ title }}</h1><a href="{% url 'applications' %}" class="btn btn-outline-secondary">Back to applications</a></div>
+<div class="row g-3"><div class="col-lg-7"><section class="panel"><h2 class="mb-3">Choose an appointment</h2>
+<form id="availability-form" method="get" action="{% url 'schedule' %}">
+{% for field in form %}{% if field.name != 'slot' %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}
+<button class="btn btn-outline-primary">Check available times</button></form>
+<hr><h3>Available times</h3><p class="text-secondary">Times shown in local time (UTC+3).</p>
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+{% if checked and slots and form.application.value and form.examiner.value %}
+<form id="confirmation-form" method="post">{% csrf_token %}
+<input name="application" type="hidden" value="{{ form.application.value }}"><input name="examiner" type="hidden" value="{{ form.examiner.value }}"><input name="test_type" type="hidden" value="{{ form.test_type.value }}"><input name="day" type="hidden" value="{{ form.day.value|date:'Y-m-d'|default:form.day.value }}">
+<div class="d-flex flex-wrap gap-2 my-3">{% for s in slots %}<input type="radio" class="btn-check" id="slot{{ forloop.counter }}" name="slot" value="{{ s }}" required><label class="btn btn-outline-primary" for="slot{{ forloop.counter }}">{{ s }}</label>{% endfor %}</div>
+<p class="text-secondary small" id="slot-message" aria-live="polite"></p><button id="confirm-appointment" class="btn btn-primary">Confirm appointment</button></form>
+{% elif checked %}<p>No available times for the selection. Choose another examiner or date.</p>{% else %}<p>Choose an examiner and date to view available appointments.</p>{% endif %}
+</section></div><div class="col-lg-5"><section class="panel"><h2>Appointment summary</h2>{% if selected %}<h3 class="mt-3">{{ selected.person.full_name }}</h3><p>Application #{{ selected.pk }}</p><dl class="detail-grid"><dt>License class</dt><dd>{{ selected.license_class }}</dd><dt>Payment</dt><dd>{% if selected.is_paid %}Fee paid{% else %}Unpaid{% endif %}</dd><dt>Test type</dt><dd>{{ form.test_type.value }}</dd><dt>Examiner</dt><dd>{% if selected_examiner %}{{ selected_examiner.get_full_name|default:selected_examiner.username }}{% else %}—{% endif %}</dd><dt>Date</dt><dd>{{ form.day.value }}</dd><dt>Time</dt><dd id="selected-time">Choose a slot</dd></dl>{% if not selected.is_paid %}<div class="alert alert-warning">The fee must be paid before booking.</div>{% endif %}{% else %}<p class="empty">Select an application and check available times.</p>{% endif %}</section></div></div>
+{% endblock %}
+
+{% block scripts %}<script>
+const checkedForm=document.querySelector('#confirmation-form');
+if(checkedForm){
+  document.querySelector('#availability-form').addEventListener('change',()=>{
+    document.querySelector('#confirm-appointment').disabled=true;
+    document.querySelector('#slot-message').textContent='Check available times again for your changed selection.';
+  });
+  checkedForm.querySelectorAll('input[name=slot]').forEach(el=>el.addEventListener('change',()=>{
+    const target=document.querySelector('#selected-time');if(target)target.textContent=el.value;
+  }));
+}
+</script>{% endblock %}

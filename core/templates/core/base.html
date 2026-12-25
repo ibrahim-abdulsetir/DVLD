@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ title|default:"DVLD" }}{% endblock %} | DVLD</title>
+<link rel="stylesheet" href="{% static 'core/vendor/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+<header class="topbar"><div class="container-fluid app-width d-flex flex-wrap align-items-center justify-content-between gap-3 py-3">
+<a href="{% url 'home' %}" class="brand">DVLD Management System</a>
+{% if user.is_authenticated %}<div class="d-flex gap-3 align-items-center"><span class="header-role">{{ user.get_full_name|default:user.username }} · {{ role }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline-light btn-sm">Log out</button></form></div>{% endif %}
+</div></header>
+{% if role %}<nav class="navstrip"><div class="app-width container-fluid d-flex flex-wrap gap-1">
+{% for route,label in nav_items %}{% url route as link %}{% if link %}<a class="navitem {% if request.path == link %}current{% endif %}" href="{{ link }}">{{ label }}</a>{% endif %}{% endfor %}
+</div></nav>{% endif %}
+<main class="app-width container-fluid py-4">
+{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}" role="alert">{{ message }}</div>{% endfor %}
+{% block content %}<h1>{{ title }}</h1>{% endblock %}
+</main>
+<footer class="app-width container-fluid pb-4 text-secondary small">Driving License Management System · SBTÜ Computer Engineering</footer>
+{% block scripts %}{% endblock %}
+</body></html>

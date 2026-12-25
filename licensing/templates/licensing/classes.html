@@ -1,0 +1,6 @@
+{% extends 'core/base.html' %}{% block content %}
+<div class="pagehead"><h1>{{ title }}</h1><a href="{% url 'class_add' %}" class="btn btn-primary">+ Add license class</a></div>
+<section class="panel"><div class="d-flex flex-wrap gap-2 justify-content-between mb-3"><h2>License classes ({{ page.paginator.count }})</h2><form method="get" class="d-flex gap-2"><input name="q" value="{{ request.GET.q }}" placeholder="Search by code or vehicle type" class="form-control" aria-label="Search classes"><button class="btn btn-primary">Search</button></form></div>
+<div class="table-responsive"><table class="table"><thead><tr><th>Code</th><th>Vehicle type</th><th>Minimum age</th><th>Validity years</th><th>Action</th></tr></thead><tbody>
+{% for k in page %}<tr><td class="fw-bold">{{ k.class_name }}</td><td>{{ k.get_class_name_display }}</td><td>{{ k.minimum_age }}</td><td>{{ k.validity_years }} years</td><td><a href="{% url 'class_edit' k.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="empty">No classes found.</td></tr>{% endfor %}</tbody></table></div>{% include 'core/pagination.html' %}</section>
+{% endblock %}

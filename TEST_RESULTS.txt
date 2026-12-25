@@ -1,0 +1,131 @@
+DVLD modular implementation verification
+Verification date: 25 December 2026
+PostgreSQL 16.2 | Django 5.2.20 | psycopg 3.3.11 | ReportLab 4.4.10
+
+Operations to perform:
+  Apply all migrations: auth, contenttypes, licensing, sessions
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying licensing.0001_initial... OK
+  Applying licensing.0002_roles... OK
+  Applying sessions.0001_initial... OK
+Demo ready: admin_demo, officer_demo, examiner_demo. Sign in using the password you chose.
+Captured original database: demo records in all six domain tables, auth records, schema and content types.
+Operations to perform:
+  Apply all migrations: applicants, applications, auth, contenttypes, examinations, licensing, payments, sessions
+Running migrations:
+  Applying applicants.0001_initial... OK
+  Applying applications.0001_initial... OK
+  Applying examinations.0001_initial... OK
+  Applying payments.0001_initial... OK
+  Applying licensing.0003_modular_model_state... OK
+UPGRADE PASS: all domain/auth records, table names, columns, constraints, indexes, trigger/function, sequences and content type IDs preserved.
+System check identified no issues (0 silenced).
+No changes detected
+Creating test database for alias 'default' ('test_dvld')...
+Found 26 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: accounts, core, messages, reports, staticfiles
+  Apply all migrations: applicants, applications, auth, contenttypes, examinations, licensing, payments, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying licensing.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying licensing.0002_roles... OK
+  Applying applicants.0001_initial... OK
+  Applying applications.0001_initial... OK
+  Applying examinations.0001_initial... OK
+  Applying payments.0001_initial... OK
+  Applying licensing.0003_modular_model_state... OK
+  Applying sessions.0001_initial...test_database_constraints (core.tests.test_foundation.FoundationTests.test_database_constraints) ... ok
+test_login_logout_and_roles (core.tests.test_foundation.FoundationTests.test_login_logout_and_roles) ... ok
+test_role_groups (core.tests.test_foundation.FoundationTests.test_role_groups) ... ok
+test_trigger_on_application_update (core.tests.test_foundation.FoundationTests.test_trigger_on_application_update) ... ok
+test_underage_trigger (core.tests.test_foundation.FoundationTests.test_underage_trigger) ... ok
+test_applicant_application_workflow (core.tests.test_management.ManagementTests.test_applicant_application_workflow) ... ok
+test_classes (core.tests.test_management.ManagementTests.test_classes) ... ok
+test_employee_create_edit_deactivate_and_self_protection (core.tests.test_management.ManagementTests.test_employee_create_edit_deactivate_and_self_protection) ... ok
+test_roles_and_underage_form (core.tests.test_management.ManagementTests.test_roles_and_underage_form) ... ok
+test_dashboard (core.tests.test_reports_security.ReportsSecurityTests.test_dashboard) ... ok
+test_database_checks_and_restrict (core.tests.test_reports_security.ReportsSecurityTests.test_database_checks_and_restrict) ... ok
+test_every_screen_and_role_boundaries (core.tests.test_reports_security.ReportsSecurityTests.test_every_screen_and_role_boundaries) ... ok
+test_inactive_login (core.tests.test_reports_security.ReportsSecurityTests.test_inactive_login) ... ok
+test_post_and_csrf (core.tests.test_reports_security.ReportsSecurityTests.test_post_and_csrf) ... ok
+test_report_inclusive_dates_and_zero_classes (core.tests.test_reports_security.ReportsSecurityTests.test_report_inclusive_dates_and_zero_classes) ... ok
+test_booking_conflict_between_applications (core.tests.test_workflow.WorkflowTests.test_booking_conflict_between_applications) ... ok
+test_booking_with_fee_sequence_and_available_slots (core.tests.test_workflow.WorkflowTests.test_booking_with_fee_sequence_and_available_slots) ... ok
+test_cancel_blocks_workflow (core.tests.test_workflow.WorkflowTests.test_cancel_blocks_workflow) ... ok
+test_end_to_end_license (core.tests.test_workflow.WorkflowTests.test_end_to_end_license) ... ok
+test_examiner_ownership_and_future_guard (core.tests.test_workflow.WorkflowTests.test_examiner_ownership_and_future_guard) ... ok
+test_failed_exam_can_be_rebooked (core.tests.test_workflow.WorkflowTests.test_failed_exam_can_be_rebooked) ... ok
+test_payment_partial_receipt_and_overpayment (core.tests.test_workflow.WorkflowTests.test_payment_partial_receipt_and_overpayment) ... ok
+test_payment_requires_explicit_application_and_accepts_one_cent (core.tests.test_workflow.WorkflowTests.test_payment_requires_explicit_application_and_accepts_one_cent) ... ok
+test_domain_models_have_single_feature_owner (core.tests.test_architecture.ModularArchitectureTests.test_domain_models_have_single_feature_owner) ... ok
+test_feature_routes_preserved_and_owned_by_feature (core.tests.test_architecture.ModularArchitectureTests.test_feature_routes_preserved_and_owned_by_feature) ... ok
+test_shared_static_assets_available (core.tests.test_architecture.ModularArchitectureTests.test_shared_static_assets_available) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 20.687s
+
+OK
+Destroying test database for alias 'default' ('test_dvld')...
+ OK
+System check identified no issues (0 silenced).
+Operations to perform:
+  Apply all migrations: applicants, applications, auth, contenttypes, examinations, licensing, payments, sessions
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying licensing.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying licensing.0002_roles... OK
+  Applying applicants.0001_initial... OK
+  Applying applications.0001_initial... OK
+  Applying examinations.0001_initial... OK
+  Applying payments.0001_initial... OK
+  Applying licensing.0003_modular_model_state... OK
+  Applying sessions.0001_initial... OK
+Demo ready: admin_demo, officer_demo, examiner_demo. Sign in using the password you chose.
+
+Original four design documents and two original migrations compared byte-for-byte: identical.
+Static discovery, model ownership and route ownership tested in the 26-test suite.
+Browser smoke testing was performed on the preceding single-app release; this modular release was verified using Django integration tests, not a separate browser pass.

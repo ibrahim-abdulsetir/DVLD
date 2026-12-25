@@ -1,0 +1,4 @@
+{% extends 'core/base.html' %}{% block content %}
+<div class="pagehead no-print"><h1>Payment receipt</h1><a href="{% url 'payments' %}?application={{ payment.application_id }}" class="btn btn-outline-secondary">Back to payments</a></div>
+<section class="panel" style="max-width:680px"><h2>DVLD · Receipt #{{ payment.pk }}</h2><hr>
+<dl class="detail-grid"><dt>Applicant</dt><dd>{{ payment.application.person.full_name }}</dd><dt>Application ID</dt><dd>{{ payment.application_id }}</dd><dt>License class</dt><dd>{{ payment.application.license_class }}</dd><dt>Payment date</dt><dd>{{ payment.payment_date|date:"d M Y H:i" }}</dd><dt>Amount paid</dt><dd>{{ payment.amount }} TRY</dd></dl><button class="btn btn-primary no-print" onclick="window.print()">Print receipt</button></section>{% endblock %}

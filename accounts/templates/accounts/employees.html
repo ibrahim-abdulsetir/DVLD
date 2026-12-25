@@ -1,0 +1,11 @@
+{% extends 'core/base.html' %}{% block content %}
+<div class="pagehead"><h1>{{ title }}</h1><a class="btn btn-primary" href="{% url 'employee_add' %}">+ Add employee</a></div>
+<section class="panel">
+<form method="get" class="row g-2 mb-4"><div class="col-md-5"><input name="q" class="form-control" value="{{ request.GET.q }}" placeholder="Search by name or username" aria-label="Search employees"></div>
+<div class="col-md"><select name="role" class="form-select" aria-label="Role"><option value="">All roles</option>{% for r in roles %}<option {% if request.GET.role == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+<div class="col-md"><select name="status" class="form-select" aria-label="Status"><option value="">All statuses</option><option {% if request.GET.status == 'Active' %}selected{% endif %}>Active</option><option {% if request.GET.status == 'Inactive' %}selected{% endif %}>Inactive</option></select></div><div class="col-auto"><button class="btn btn-primary">Search</button></div></form>
+<div class="table-responsive"><table class="table"><thead><tr><th>Employee</th><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for u in page %}<tr><td>{{ u.get_full_name|default:u.username }}</td><td>{{ u.username }}</td><td>{{ u.dvld_role }}</td><td>{% if u.is_active %}<span class="status Active">Active</span>{% else %}<span class="status Inactive">Inactive</span>{% endif %}</td><td>{% if u == user %}<span class="text-secondary">Your account</span>{% elif u.protected %}Protected{% else %}<div class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="{% url 'employee_edit' u.pk %}">Edit</a><form method="post" action="{% url 'employee_toggle' u.pk %}">{% csrf_token %}<input type="hidden" name="active" value="{% if u.is_active %}0{% else %}1{% endif %}"><button class="btn btn-sm btn-outline-secondary">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></div>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="empty">No employees found.</td></tr>{% endfor %}
+</tbody></table></div>{% include 'core/pagination.html' %}
+</section>{% endblock %}

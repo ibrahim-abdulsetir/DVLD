@@ -1,0 +1,9 @@
+{% extends 'core/base.html' %}{% block content %}
+<div class="pagehead"><h1>{{ title }}</h1><a class="btn btn-primary" href="{% url 'person_add' %}">+ Add applicant</a></div>
+<div class="row g-3"><div class="col-lg-8"><section class="panel">
+<form method="get" class="d-flex gap-2 mb-3"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Search by name or national ID" aria-label="Search applicants"><button class="btn btn-primary">Search</button></form>
+<div class="table-responsive"><table class="table"><thead><tr><th>Applicant ID</th><th>Full name</th><th>National ID</th></tr></thead><tbody>
+{% for p in page %}<tr class="{% if selected.pk == p.pk %}selected-row{% endif %}"><td><a href="{% querystring selected=p.pk %}">{{ p.pk }}</a></td><td><a href="{% querystring selected=p.pk %}">{{ p.full_name }}</a></td><td>{{ p.masked_id }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No applicants found.</td></tr>{% endfor %}</tbody></table></div>{% include 'core/pagination.html' %}</section></div>
+<div class="col-lg-4"><section class="panel"><div class="d-flex justify-content-between"><h2>Applicant details</h2>{% if selected %}<a href="{% url 'person_edit' selected.pk %}">Edit</a>{% endif %}</div>
+{% if selected %}<h3 class="mt-4">{{ selected.full_name }}</h3><p class="text-secondary">Applicant ID {{ selected.pk }}</p><hr><dl class="detail-grid"><dt>National ID</dt><dd>{{ selected.masked_id }}</dd><dt>Date of birth</dt><dd>{{ selected.birth_date|date:"d M Y" }}</dd></dl><a class="btn btn-primary w-100" href="{% url 'application_add' %}?person={{ selected.pk }}">+ New application</a>{% else %}<p class="empty">Select an applicant.</p>{% endif %}</section></div></div>
+{% endblock %}

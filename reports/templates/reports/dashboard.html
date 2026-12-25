@@ -1,0 +1,7 @@
+{% extends 'core/base.html' %}{% block content %}
+<div class="pagehead"><h1>{{ title }}</h1><span class="text-secondary">{{ today|date:"d F Y" }}</span></div>
+<div class="row g-3 mb-4">{% for label,value in metrics %}<div class="col-6 col-lg-3"><section class="panel summary-card h-100"><div class="text-secondary fw-semibold">{{ label }}</div><div class="metric">{{ value }}</div></section></div>{% endfor %}</div>
+<div class="row g-3"><div class="col-lg-8"><section class="panel"><div class="d-flex justify-content-between mb-3"><h2>Employees by role</h2><a href="{% url 'employees' %}">Manage employees</a></div><div class="table-responsive"><table class="table"><thead><tr><th>Role</th><th>Active</th><th>Inactive</th><th>Total</th></tr></thead><tbody>
+{% for r in roles %}<tr><td>{{ r.role }}</td><td>{{ r.active }}</td><td>{{ r.inactive }}</td><td>{{ r.total }}</td></tr>{% endfor %}<tr class="fw-bold"><td>Total</td><td>{{ totals.active }}</td><td>{{ totals.inactive }}</td><td>{{ totals.total }}</td></tr></tbody></table></div></section></div>
+<div class="col-lg-4"><section class="panel"><h2>Quick actions</h2><div class="d-grid gap-2 mt-3"><a href="{% url 'employee_add' %}" class="btn btn-primary">+ Add employee</a><a href="{% url 'class_add' %}" class="btn btn-outline-primary">+ Add license class</a><a href="{% url 'reports' %}" class="btn btn-outline-secondary">View reports</a></div></section></div></div>
+{% endblock %}
