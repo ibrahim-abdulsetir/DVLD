@@ -91,6 +91,8 @@ There are still exactly six DVLD tables and 29 columns. Django creates its own a
 
 The existing SQL trigger validates age on insert and changes of person, class or application date. Other cross-table rules are enforced in transactional services: pending application; no overpayment, partial fees supported; fully paid before booking; Vision → Theory → Practical, retries allowed after failure; one unrecorded test per application; a booked examiner's start must be unique; only an assigned examiner can record a result after the start time and once; one license per application, full payment and three passes, issued and Completed atomically. Cancellation preserves history. The date/slot selection uses Europe/Istanbul and the five wireframe time slots. Duplicate pending applications are still permitted by the approved schema.
 
+Deletion is limited to records without dependent history: applicants and license classes cannot be deleted once applications reference them; applications can be edited or deleted only while pending and before payments, tests or licenses exist; employees must be inactive and have no assigned tests. Superuser accounts and the final administrator account are protected. Payments, test results and issued licenses are retained as history.
+
 No additional domain table or business feature was introduced. The approved wireframes guide the layout; form pages replace some inline editing mockups. The class validity rule at issuance determines expiry; historical expiry dates are retained. A direct SQL writer can still bypass Django-only cross-table workflow checks (other than the SQL trigger and documented database constraints). Do not grant database write credentials to normal staff.
 
 ## Run verification
@@ -101,7 +103,7 @@ python manage.py makemigrations --check
 python manage.py test
 ```
 
-The test command creates and drops a separate `test_dvld` database. Tests exercise role boundaries, screen access, account management, masked applicant IDs, application creation, PostgreSQL constraints and trigger, payments, appointment scheduling, examiner ownership, result recording, license issuance, report aggregation/export and CSRF. The end-to-end test simulates the passage of time by moving booked appointments into the past.
+The test command creates and drops a separate `test_dvld` database. Tests exercise role boundaries, screen access, account management, safe deletion rules, masked applicant IDs, application creation, PostgreSQL constraints and trigger, payments, appointment scheduling, examiner ownership, result recording, license issuance, report aggregation/export and CSRF. The end-to-end test simulates the passage of time by moving booked appointments into the past.
 
 See `FEATURE_CHECKLIST.md` for the screen mapping and `TEST_RESULTS.txt` for the verified run.
 

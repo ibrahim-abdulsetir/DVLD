@@ -2,8 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView
-from django.core.exceptions import PermissionDenied
-from django.db.models import Q, Value
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Exists, OuterRef, Q, Value
 from django.db.models.functions import Concat
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -11,6 +11,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from accounts.roles import ADMIN, EXAMINER, OFFICER, ROLES, role_of, role_required
 from core.utils import page
 from core.views import edit_form
+from examinations.models import TestAppointment
 
 from . import services
 from .forms import EmployeeForm, LoginForm
@@ -40,6 +41,11 @@ def employees(request):
         User.objects.filter(Q(groups__name__in=ROLES) | Q(is_superuser=True))
         .distinct()
         .prefetch_related("groups")
+        .annotate(
+            has_assigned_tests=Exists(
+                TestAppointment.objects.filter(examiner_id=OuterRef("pk"))
+            )
+        )
         .order_by("username")
     )
     q = request.GET.get("q", "").strip()
@@ -56,9 +62,7 @@ def employees(request):
         u.dvld_role = role_of(u) or next(
             (g.name for g in u.groups.all() if g.name in ROLES), "—"
         )
-        u.protected = u == request.user or (
-            u.is_superuser and not request.user.is_superuser
-        )
+        u.protected = u == request.user or u.is_superuser
     return render(
         request,
         "accounts/employees.html",
@@ -89,4 +93,16 @@ def employee_form(request, pk=None):
 def employee_toggle(request, pk):
     services.set_active(request.user, pk, request.POST.get("active"))
     messages.success(request, "Employee status updated.")
+    return redirect("employees")
+
+
+@role_required(ADMIN)
+@require_POST
+def employee_delete(request, pk):
+    try:
+        services.delete_employee(request.user, pk)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, "Employee account deleted.")
     return redirect("employees")

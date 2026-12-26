@@ -1,11 +1,30 @@
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
+from django.db.models.deletion import RestrictedError
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from applications.services import locked_application, pending, require_paid
 from examinations.services import TEST_ORDER, passes
 
-from .models import License
+from .models import License, LicenseClass
+
+
+@transaction.atomic
+def delete_unused_class(class_id):
+    license_class = get_object_or_404(
+        LicenseClass.objects.select_for_update(), pk=class_id
+    )
+    if license_class.applications.exists():
+        raise ValidationError(
+            "This license class is used by applications and cannot be deleted."
+        )
+    try:
+        license_class.delete()
+    except (IntegrityError, RestrictedError) as error:
+        raise ValidationError(
+            "This license class has related records and cannot be deleted."
+        ) from error
 
 
 def expiry_for(day, years):

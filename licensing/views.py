@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.roles import ADMIN, OFFICER, role_required
 from applications.selectors import applications_query, chosen_application
@@ -47,6 +47,18 @@ def class_form(request, pk=None):
         "classes",
         class_form=True,
     )
+
+
+@role_required(ADMIN)
+@require_POST
+def class_delete(request, pk):
+    try:
+        services.delete_unused_class(pk)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, "Unused license class deleted.")
+    return redirect("classes")
 
 
 @role_required(OFFICER)

@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, ProgrammingError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -18,6 +19,8 @@ def edit_form(
         try:
             with transaction.atomic():
                 obj = save(form) if save else form.save()
+        except ValidationError as error:
+            form.add_error(None, error)
         except (IntegrityError, ProgrammingError) as e:
             if (
                 isinstance(e, ProgrammingError)

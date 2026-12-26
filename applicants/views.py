@@ -1,12 +1,15 @@
+from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.roles import OFFICER, role_required
 from core.utils import page, record_id
 from core.views import edit_form
 
+from . import services
 from .forms import PersonForm
 from .models import Person
 
@@ -24,6 +27,8 @@ def people(request):
         if record_id(request.GET.get("selected")) is not None
         else next(iter(p.object_list), None)
     )
+    if selected:
+        selected.has_applications = selected.applications.exists()
     return render(
         request,
         "applicants/people.html",
@@ -45,3 +50,15 @@ def person_form(request, pk=None):
         "people",
         redirect_to=lambda p: reverse("people") + f"?selected={p.pk}",
     )
+
+
+@role_required(OFFICER)
+@require_POST
+def person_delete(request, pk):
+    try:
+        services.delete_person(pk)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        messages.success(request, "Applicant deleted.")
+    return redirect("people")

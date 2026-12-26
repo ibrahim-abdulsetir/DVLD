@@ -6,11 +6,11 @@ The supplied design specifies six domain tables, three user roles and 12 screens
 | --- | --- | --- | --- |
 | 01 Login | Staff | Username/password hash verification, active status, generic invalid credentials, role redirect, POST logout | /login/ |
 | 02 Admin Dashboard | Administrator | Active employees, classes, pending applications, today's unrecorded tests, role totals, quick links | /dashboard/ |
-| 03 Employee Management | Administrator | Search, role/status filters, pagination, create, edit, hash credentials, role assignment, activate/deactivate, protect own account | /employees/ |
-| 04 License Classes | Administrator | Search code/vehicle, list, counts, add/edit class, age and validity, automatic vehicle label | /classes/ |
+| 03 Employee Management | Administrator | Search, role/status filters, pagination, create, edit, hash credentials, M:N role assignment, activate/deactivate, delete only inactive accounts without test history, protect superusers and own account | /employees/ |
+| 04 License Classes | Administrator | Search code/vehicle, list, counts, add/edit class, age and validity, delete only unused classes, automatic vehicle label | /classes/ |
 | 05 Reports | Administrator | Inclusive dates, per-class status counts and totals including zero-count classes, PDF export | /reports/ |
-| 06 Applicant Management | Licensing Officer | Search, masked national ID, details, pagination, add/edit, new application link | /people/ |
-| 07 Application Management | Licensing Officer | Search/status filter, pagination, submit, derive payment status and next test, cancel Pending | /applications/ |
+| 06 Applicant Management | Licensing Officer | Search, masked national ID, details, pagination, add/edit, delete only applicants without applications, new application link | /people/ |
+| 07 Application Management | Licensing Officer | Search/status filter, pagination, submit, edit or delete only empty pending drafts, derive payment status and next test, cancel Pending | /applications/ |
 | 08 Test Scheduling | Licensing Officer | Select person/application, test type, active examiner, date and available fixed local slots, validate fee and conflicts, confirm | /schedule/ |
 | 09 Payment Management | Licensing Officer | Search and payment-status filter, totals, partial payment, receipt selection and printing | /payments/ |
 | 10 License Issuance | Licensing Officer | Applicant, payment and pass requirements, validity preview, duplicate prevention, atomic issuance and completion | /issuance/ |
