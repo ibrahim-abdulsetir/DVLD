@@ -1,12 +1,16 @@
 from datetime import date
+from unittest.mock import patch
 
 from django.contrib.auth.models import Group, User
-from django.test import TestCase
+from django.core.management import call_command
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from applicants.models import Person
 from applications.models import Application
-from licensing.models import LicenseClass
+from examinations.models import TestAppointment
+from licensing.models import License, LicenseClass
+from payments.models import Payment
 
 
 class ManagementTests(TestCase):
@@ -128,3 +132,42 @@ class ManagementTests(TestCase):
         )
         self.assertContains(r, "minimum age")
         self.assertFalse(Application.objects.exists())
+
+    @override_settings(DEBUG=True)
+    @patch(
+        "core.management.commands.seed_demo.getpass.getpass",
+        return_value="Difficult-demo-482!",
+    )
+    def test_demo_seed_is_repeatable_and_meets_sprint_volumes(self, password_prompt):
+        call_command("seed_demo", verbosity=0)
+        first_counts = (
+            Person.objects.count(),
+            Application.objects.count(),
+            Application.objects.filter(status="Completed").count(),
+            Application.objects.filter(status="Cancelled").count(),
+            Application.objects.filter(status="Pending").count(),
+            Payment.objects.count(),
+            TestAppointment.objects.count(),
+            License.objects.count(),
+        )
+        call_command("seed_demo", verbosity=0)
+
+        self.assertEqual(password_prompt.call_count, 1)
+        self.assertEqual(
+            (
+                Person.objects.count(),
+                Application.objects.count(),
+                Application.objects.filter(status="Completed").count(),
+                Application.objects.filter(status="Cancelled").count(),
+                Application.objects.filter(status="Pending").count(),
+                Payment.objects.count(),
+                TestAppointment.objects.count(),
+                License.objects.count(),
+            ),
+            first_counts,
+        )
+        self.assertEqual(Person.objects.count(), 25)
+        self.assertEqual(Application.objects.count(), 25)
+        self.assertEqual(Payment.objects.count(), 40)
+        self.assertEqual(TestAppointment.objects.count(), 49)
+        self.assertEqual(License.objects.count(), 15)

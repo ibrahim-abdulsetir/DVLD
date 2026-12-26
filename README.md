@@ -69,7 +69,7 @@ Open http://127.0.0.1:8000/. Bootstrap 5.3.8 is included locally, so the UI does
 
 ### Demonstration accounts
 
-`seed_demo` prompts for a password of your choice, validated by Django. It creates the following fictional accounts and sample records only in an empty development database.
+`seed_demo` creates a repeatable fictional dataset for local development: 25 applicants and applications, 40 payments, 49 test appointments, and 15 licenses, along with all four license classes. It includes paid, partially paid, unpaid, pending, completed, cancelled, passed, failed, past, and future records. The command is safe to run more than once: it does not delete existing records or reset existing demo-account passwords. It prompts for a password only when it needs to create one or more demo accounts; set `DVLD_DEMO_PASSWORD` to provide it non-interactively.
 
 | Username | Role |
 | --- | --- |
@@ -77,7 +77,7 @@ Open http://127.0.0.1:8000/. Bootstrap 5.3.8 is included locally, so the UI does
 | officer_demo | Licensing Officer |
 | examiner_demo | Examiner |
 
-All three use the password you choose. The demo includes partially paid, pending, completed and cancelled applications, an exam ready to record (depending on local day), one future exam, and an issued license. Dates are relative to the day the seed runs. If the exam ready to record falls on the previous local day, navigate to that date in Assigned Appointments.
+All newly created demo accounts use the password you choose. Seed data uses synthetic national-ID values and dates relative to the day the command first creates each record.
 
 Alternatively, skip demo seeding, run `python manage.py createsuperuser`, sign in as the administrator and create staff accounts and license classes from their screens. Superusers with no DVLD group have Administrator access; ordinary staff must have exactly one DVLD group.
 
