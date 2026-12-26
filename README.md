@@ -85,6 +85,19 @@ Alternatively, skip demo seeding, run `python manage.py createsuperuser`, sign i
 
 Run **only** `python manage.py migrate` against a new project database. Do not separately run `docs/03_schema.sql`: it begins with destructive DROP statements and would conflict with migration ownership.
 
+For the Week 2 SQL deliverable, `01_schema_updated.sql` is a create-only copy of the six domain tables and their constraints, indexes, trigger, and examiner foreign key. To test it without touching the normal project database, create a separate empty database (for example, `dvld_schema_demo`) and run these commands in PowerShell. Replace `postgres` with the `DB_USER` from `.env`; `psql` will prompt for its password.
+
+```powershell
+$env:DB_NAME = "dvld_schema_demo"
+python manage.py migrate auth
+psql -U postgres -d $env:DB_NAME -v ON_ERROR_STOP=1 -f .\01_schema_updated.sql
+python manage.py migrate licensing 0001 --fake
+python manage.py migrate --fake-initial
+python manage.py seed_demo
+```
+
+The first command targets Django's authentication tables to provide `auth_user`; the SQL then creates the domain tables. The fake-initial step records those already-created tables in Django's migration history before seeding. Do not run this sequence on the normal project database. For ordinary clones and upgrades, `python manage.py migrate` remains the supported schema deployment path.
+
 The initial Django migration executes the six CREATE TABLE statements, checks, four indexes, five foreign keys, trigger function and trigger from the approved DDL. It omits the destructive teardown on forward migration. It adds the planned sixth FK from test_appointments.examiner_id to auth_user.id using RESTRICT. Django's model state is synchronized in SeparateDatabaseAndState so Django does not recreate the tables with different defaults/identity behavior. Its reverse drops the six domain tables and the trigger function. Re-running migrate is safe; reverting the initial migration destroys its domain tables.
 
 There are still exactly six DVLD tables and 29 columns. Django creates its own auth, session and migration tables. Django's password hashing is used throughout. Database values use the approved codes and statuses; descriptions and payment status are derived.
