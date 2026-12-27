@@ -7,7 +7,9 @@ Re-verification: 27 December 2026
 - `python manage.py makemigrations --check --dry-run`: no model changes detected.
 - `python manage.py test`: 31 tests passed; the disposable test database was removed.
 - `01_schema_updated.sql` and `02_seed.py`: rebuilt the six domain tables in a separate disposable PostgreSQL database after Django auth setup; migration synchronization and two non-interactive seed runs passed; expected fixture counts and all six domain foreign keys verified.
-- Browser smoke check: authenticated Licensing Officer opened applicant management, application list and form, payment management, test scheduling, and license issuance. No write actions were submitted.
+- Live lab gate on a disposable seeded database: created, updated, and deleted an applicant through the UI; matching `psql` `SELECT *` queries confirmed both persisted states and the deleted row's absence.
+- Constraint gate on the disposable database: simulated a concurrent duplicate national-ID insert so the UI save reached PostgreSQL's UNIQUE constraint; the database rejected the duplicate, the UI displayed human-readable feedback, and `psql` confirmed exactly one matching row.
+- Browser walkthrough also opened the application form/list, payments, test scheduling, and license issuance. No writes were made to the configured project database.
 - Read-only snapshot of the configured project database: people 25; license classes 4; applications 26; payments 40; test appointments 49; licenses 15.
 - JAD feedback remains pending actual participant review; no feedback is claimed in this verification.
 
