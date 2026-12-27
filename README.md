@@ -42,9 +42,9 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
-# Edit .env and replace DB_PASSWORD with your local PostgreSQL password.
+# Edit .env with your local PostgreSQL password; set DVLD_DEMO_PASSWORD for non-interactive seeding.
 python manage.py migrate
-python manage.py seed_demo
+python .\02_seed.py
 python manage.py runserver
 ```
 
@@ -57,13 +57,13 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
-# Edit .env and replace DB_PASSWORD with your local PostgreSQL password.
+# Edit .env with your local PostgreSQL password and set DVLD_DEMO_PASSWORD.
 python manage.py migrate
-python manage.py seed_demo
+python 02_seed.py
 python manage.py runserver
 ```
 
-The project loads variables from `.env` at startup. The `.env` file is local and ignored by Git; commit only `.env.example`. Environment variables already set in the shell take precedence over values in `.env`.
+The project loads variables from `.env` at startup. The `.env` file is local and ignored by Git; commit only `.env.example`. Environment variables already set in the shell take precedence over values in `.env`. The `02_seed.py` submission wrapper requires a local `DVLD_DEMO_PASSWORD`, so it never pauses for interactive input.
 
 Open http://127.0.0.1:8000/. Bootstrap 5.3.8 is included locally, so the UI does not depend on a CDN.
 
@@ -85,7 +85,7 @@ Alternatively, skip demo seeding, run `python manage.py createsuperuser`, sign i
 
 Run **only** `python manage.py migrate` against a new project database. Do not separately run `docs/03_schema.sql`: it begins with destructive DROP statements and would conflict with migration ownership.
 
-For the Week 2 SQL deliverable, `01_schema_updated.sql` is a create-only copy of the six domain tables and their constraints, indexes, trigger, and examiner foreign key. To test it without touching the normal project database, create a separate empty database (for example, `dvld_schema_demo`) and run these commands in PowerShell. Replace `postgres` with the `DB_USER` from `.env`; `psql` will prompt for its password.
+For the Week 2 SQL deliverable, `01_schema_updated.sql` is a create-only copy of the six domain tables and their constraints, indexes, trigger, and examiner foreign key. It depends on Django's `auth_user` table for examiner assignments, so start with a separate empty evaluation database (for example, `dvld_schema_demo`), configure `.env` to use it, and set a local `DVLD_DEMO_PASSWORD`. The sequence below creates the Django auth tables, builds the domain schema from the SQL file, synchronizes Django's migration history, and seeds data. Replace `postgres` with the `DB_USER` from `.env`; `psql` will prompt for its database password.
 
 ```powershell
 $env:DB_NAME = "dvld_schema_demo"
@@ -93,10 +93,10 @@ python manage.py migrate auth
 psql -U postgres -d $env:DB_NAME -v ON_ERROR_STOP=1 -f .\01_schema_updated.sql
 python manage.py migrate licensing 0001 --fake
 python manage.py migrate --fake-initial
-python manage.py seed_demo
+python .\02_seed.py
 ```
 
-The first command targets Django's authentication tables to provide `auth_user`; the SQL then creates the domain tables. The fake-initial step records those already-created tables in Django's migration history before seeding. Do not run this sequence on the normal project database. For ordinary clones and upgrades, `python manage.py migrate` remains the supported schema deployment path.
+The first command targets Django's authentication tables to provide `auth_user`; the SQL then creates the six domain tables. The fake-initial step records those already-created tables in Django's migration history before seeding. Do not run this sequence on the normal project database. The legacy `docs/03_schema.sql` is not this deliverable and must not be used; ordinary clones and upgrades should continue to use `python manage.py migrate`.
 
 The initial Django migration executes the six CREATE TABLE statements, checks, four indexes, five foreign keys, trigger function and trigger from the approved DDL. It omits the destructive teardown on forward migration. It adds the planned sixth FK from test_appointments.examiner_id to auth_user.id using RESTRICT. Django's model state is synchronized in SeparateDatabaseAndState so Django does not recreate the tables with different defaults/identity behavior. Its reverse drops the six domain tables and the trigger function. Re-running migrate is safe; reverting the initial migration destroys its domain tables.
 

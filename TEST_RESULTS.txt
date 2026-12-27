@@ -6,7 +6,7 @@ Re-verification: 27 December 2026
 - `python manage.py check`: passed.
 - `python manage.py makemigrations --check --dry-run`: no model changes detected.
 - `python manage.py test`: 31 tests passed; the disposable test database was removed.
-- `01_schema_updated.sql`: rebuilt the six domain tables in a separate disposable PostgreSQL database; migration synchronization and two seed runs passed; expected fixture counts and all six domain foreign keys verified.
+- `01_schema_updated.sql` and `02_seed.py`: rebuilt the six domain tables in a separate disposable PostgreSQL database after Django auth setup; migration synchronization and two non-interactive seed runs passed; expected fixture counts and all six domain foreign keys verified.
 - Browser smoke check: authenticated Licensing Officer opened applicant management, application list and form, payment management, test scheduling, and license issuance. No write actions were submitted.
 - Read-only snapshot of the configured project database: people 25; license classes 4; applications 26; payments 40; test appointments 49; licenses 15.
 - JAD feedback remains pending actual participant review; no feedback is claimed in this verification.
