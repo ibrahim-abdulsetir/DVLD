@@ -2,6 +2,17 @@ DVLD modular implementation verification
 Verification date: 25 December 2026
 PostgreSQL 16.2 | Django 5.2.20 | psycopg 3.3.11 | ReportLab 4.4.10
 
+Re-verification: 27 December 2026
+- `python manage.py check`: passed.
+- `python manage.py makemigrations --check --dry-run`: no model changes detected.
+- `python manage.py test`: 31 tests passed; the disposable test database was removed.
+- `01_schema_updated.sql`: rebuilt the six domain tables in a separate disposable PostgreSQL database; migration synchronization and two seed runs passed; expected fixture counts and all six domain foreign keys verified.
+- Browser smoke check: authenticated Licensing Officer opened applicant management, application list and form, payment management, test scheduling, and license issuance. No write actions were submitted.
+- Read-only snapshot of the configured project database: people 25; license classes 4; applications 26; payments 40; test appointments 49; licenses 15.
+- JAD feedback remains pending actual participant review; no feedback is claimed in this verification.
+
+The detailed migration and test transcript below is the original 25 December 2026 verification.
+
 Operations to perform:
   Apply all migrations: auth, contenttypes, licensing, sessions
 Running migrations:
