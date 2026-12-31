@@ -85,18 +85,27 @@ Alternatively, skip demo seeding, run `python manage.py createsuperuser`, sign i
 
 Run **only** `python manage.py migrate` against a new project database. Do not separately run `docs/03_schema.sql`: it begins with destructive DROP statements and would conflict with migration ownership.
 
-For the Week 2 SQL deliverable, `01_schema_updated.sql` is a create-only copy of the six domain tables and their constraints, indexes, trigger, and examiner foreign key. It depends on Django's `auth_user` table for examiner assignments, so start with a separate empty evaluation database (for example, `dvld_schema_demo`), configure `.env` to use it, and set a local `DVLD_DEMO_PASSWORD`. The sequence below creates the Django auth tables, builds the domain schema from the SQL file, synchronizes Django's migration history, and seeds data. Replace `postgres` with the `DB_USER` from `.env`; `psql` will prompt for its database password.
+For the Week 2 SQL deliverable, `01_schema_updated.sql` creates the six domain tables, constraints, indexes, trigger, and examiner foreign key. To create the schema in PostgreSQL and then seed it:
 
-```powershell
-$env:DB_NAME = "dvld_schema_demo"
-python manage.py migrate auth
-psql -U postgres -d $env:DB_NAME -v ON_ERROR_STOP=1 -f .\01_schema_updated.sql
-python manage.py migrate licensing 0001 --fake
-python manage.py migrate --fake-initial
-python .\02_seed.py
-```
+1. In pgAdmin, create a **new, empty** database named `dvld_schema_demo`.
+2. In PowerShell, from the folder containing `manage.py`, point Django to that database and create the authentication tables required by the examiner foreign key:
 
-The first command targets Django's authentication tables to provide `auth_user`; the SQL then creates the six domain tables. The fake-initial step records those already-created tables in Django's migration history before seeding. Do not run this sequence on the normal project database. The legacy `docs/03_schema.sql` is not this deliverable and must not be used; ordinary clones and upgrades should continue to use `python manage.py migrate`.
+   ```powershell
+   $env:DB_NAME = "dvld_schema_demo"
+   python manage.py migrate auth
+   ```
+
+3. In pgAdmin, select `dvld_schema_demo`, open **Query Tool**, open `01_schema_updated.sql`, and execute it.
+4. Back in PowerShell, synchronize Django's migration history with the tables created by the SQL file, then seed the database:
+
+   ```powershell
+   $env:DVLD_DEMO_PASSWORD = "choose-a-local-demo-password"
+   python manage.py migrate licensing 0001 --fake
+   python manage.py migrate --fake-initial
+   python .\02_seed.py
+   ```
+
+Replace the example demo password with a local password. Keep the same PowerShell window open so `DB_NAME` and `DVLD_DEMO_PASSWORD` remain set. Do not run this sequence on the normal project database. The legacy `docs/03_schema.sql` is not this deliverable and must not be used; ordinary clones and upgrades should continue to use `python manage.py migrate`.
 
 The initial Django migration executes the six CREATE TABLE statements, checks, four indexes, five foreign keys, trigger function and trigger from the approved DDL. It omits the destructive teardown on forward migration. It adds the planned sixth FK from test_appointments.examiner_id to auth_user.id using RESTRICT. Django's model state is synchronized in SeparateDatabaseAndState so Django does not recreate the tables with different defaults/identity behavior. Its reverse drops the six domain tables and the trigger function. Re-running migrate is safe; reverting the initial migration destroys its domain tables.
 
